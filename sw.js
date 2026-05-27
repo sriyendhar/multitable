@@ -1,4 +1,4 @@
-const CACHE = 'timesquiz-v1';
+const CACHE = 'timesquiz-v2';
 const ASSETS = [
   './',
   './index.html',
