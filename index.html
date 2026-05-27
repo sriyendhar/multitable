@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#f7c948">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TableQuiz">
+<link rel="manifest" href="manifest.json">
+<title>Times Table Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --card: #1a1933;
+    --accent: #f7c948;
+    --accent3: #4ecdc4;
+    --correct: #56cf82;
+    --wrong: #ff6b6b;
+    --text: #fffffe;
+    --muted: #a7a9be;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 12px 48px;
+    background-image: radial-gradient(ellipse at 20% 10%, #2a1a5e44 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, #1a3a5e44 0%, transparent 60%);
+  }
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 6vw, 3rem);
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 4px;
+    text-shadow: 0 0 30px #f7c94866;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 26px;
+    font-weight: 600;
+  }
+  .page { width: 100%; max-width: 680px; display: none; flex-direction: column; align-items: center; }
+  .page.active { display: flex; }
+
+  /* ── INSTALL BANNER ── */
+  #installBanner {
+    display: none;
+    width: 100%; max-width: 680px;
+    background: linear-gradient(135deg, #1e1c3a, #2a2040);
+    border: 1.5px solid var(--accent);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #installBanner.show { display: flex; }
+  #installBanner .ib-icon { font-size: 1.6rem; }
+  #installBanner .ib-text { flex: 1; font-size: 0.85rem; font-weight: 700; color: var(--text); }
+  #installBanner .ib-text small { display: block; color: var(--muted); font-weight: 600; font-size: 0.75rem; }
+  .ib-install-btn {
+    background: var(--accent); border: none; border-radius: 50px;
+    padding: 8px 18px; font-family: 'Fredoka One', cursive;
+    font-size: 0.9rem; color: #0f0e17; cursor: pointer;
+  }
+  .ib-close-btn {
+    background: transparent; border: none; color: var(--muted);
+    font-size: 1.1rem; cursor: pointer; padding: 4px;
+  }
+
+  /* ── SELECT PAGE ── */
+  .select-label {
+    font-size: 1rem; font-weight: 800; color: var(--accent);
+    margin-bottom: 14px; text-transform: uppercase; letter-spacing: 2px;
+  }
+  .table-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 11px; width: 100%; margin-bottom: 24px;
+  }
+  .tbl-btn {
+    background: var(--card); border: 2.5px solid #2d2b52;
+    border-radius: var(--radius); padding: 18px 10px;
+    cursor: pointer; transition: all 0.18s; text-align: center; position: relative;
+  }
+  .tbl-btn .num { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--text); line-height: 1; }
+  .tbl-btn .lbl { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .tbl-btn:active { transform: scale(0.95); }
+  .tbl-btn.selected { border-color: var(--accent); background: #2a2040; box-shadow: 0 0 0 3px #f7c94830; }
+  .tbl-btn.selected::after { content: '✓'; position: absolute; top: 7px; right: 10px; color: var(--accent); font-size: 0.9rem; font-weight: 900; }
+  .select-all-row { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; justify-content: center; }
+  .small-btn {
+    background: transparent; border: 2px solid var(--muted); color: var(--muted);
+    padding: 7px 18px; border-radius: 50px; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.82rem; transition: all 0.15s;
+  }
+  .small-btn:active { transform: scale(0.95); }
+  .info-box {
+    background: #1e1c3a; border: 1.5px solid #2d2b52; border-radius: 14px;
+    padding: 14px 20px; width: 100%; margin-bottom: 22px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; text-align: center;
+  }
+  .info-item .val { font-family: 'Fredoka One', cursive; font-size: 1.5rem; color: var(--accent3); }
+  .info-item .key { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .start-btn {
+    background: linear-gradient(135deg, var(--accent), #f0a500);
+    border: none; border-radius: 50px; padding: 15px 50px;
+    font-family: 'Fredoka One', cursive; font-size: 1.25rem;
+    color: #0f0e17; cursor: pointer; letter-spacing: 1px;
+    transition: all 0.18s; box-shadow: 0 6px 28px #f7c94840;
+  }
+  .start-btn:active { transform: scale(0.96); }
+  .start-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ── QUIZ PAGE ── */
+  .quiz-header {
+    width: 100%; display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 16px; gap: 8px; flex-wrap: wrap;
+  }
+  .q-count { font-size: 0.8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .score-pill {
+    background: var(--card); border-radius: 50px; padding: 7px 16px;
+    font-weight: 800; font-size: 0.9rem; border: 1.5px solid #2d2b52;
+    display: flex; gap: 12px; align-items: center;
+  }
+  .s-correct { color: var(--correct); }
+  .s-wrong { color: var(--wrong); }
+  .s-score { color: var(--accent); }
+  .progress-bar-wrap { width: 100%; height: 6px; background: #2d2b52; border-radius: 6px; margin-bottom: 20px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent3), var(--accent)); border-radius: 6px; transition: width 0.4s; }
+
+  /* Timer + Pause row */
+  .timer-pause-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 18px; margin-bottom: 22px; width: 100%;
+  }
+  .timer-ring { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring circle { fill: none; stroke-width: 6; }
+  .bg-circle { stroke: #2d2b52; }
+  .prog-circle {
+    stroke: var(--accent3); stroke-dasharray: 220; stroke-dashoffset: 0;
+    stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.3s;
+  }
+  .timer-num {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka One', cursive; font-size: 1.55rem; color: var(--text);
+  }
+
+  /* Pause button */
+  .pause-btn {
+    background: var(--card); border: 2.5px solid #2d2b52;
+    border-radius: 50px; padding: 10px 22px;
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer; transition: all 0.18s;
+    font-family: 'Fredoka One', cursive; font-size: 1rem; color: var(--text);
+  }
+  .pause-btn:active { transform: scale(0.95); }
+  .pause-btn.paused { border-color: var(--accent); background: #2a2040; color: var(--accent); }
+  .pause-icon { font-size: 1.1rem; line-height: 1; }
+
+  /* Pause overlay */
+  .pause-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: #0f0e17ee; backdrop-filter: blur(6px);
+    flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+  }
+  .pause-overlay.show { display: flex; }
+  .pause-overlay .po-icon { font-size: 5rem; }
+  .pause-overlay .po-title { font-family: 'Fredoka One', cursive; font-size: 2.5rem; color: var(--accent); }
+  .pause-overlay .po-sub { color: var(--muted); font-weight: 700; font-size: 0.95rem; }
+  .resume-btn {
+    background: linear-gradient(135deg, var(--accent3), #3aada5);
+    border: none; border-radius: 50px; padding: 16px 50px;
+    font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: #0f0e17;
+    cursor: pointer; box-shadow: 0 6px 24px #4ecdc440; margin-top: 8px;
+  }
+  .quit-quiz-btn {
+    background: transparent; border: 2px solid var(--muted); color: var(--muted);
+    border-radius: 50px; padding: 12px 36px;
+    font-family: 'Fredoka One', cursive; font-size: 1rem; cursor: pointer;
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--card); border: 2px solid #2d2b52;
+    border-radius: 22px; padding: 32px 28px 28px;
+    width: 100%; text-align: center; margin-bottom: 18px;
+    position: relative; overflow: hidden;
+  }
+  .question-card::before {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 110px; height: 110px;
+    background: radial-gradient(circle, #f7c94815, transparent 70%);
+    border-radius: 50%;
+  }
+  .table-badge {
+    display: inline-block; background: #f7c94818; border: 1.5px solid var(--accent);
+    color: var(--accent); font-size: 0.7rem; font-weight: 800;
+    letter-spacing: 2px; text-transform: uppercase; padding: 4px 14px;
+    border-radius: 50px; margin-bottom: 16px;
+  }
+  .q-text {
+    font-family: 'Fredoka One', cursive; font-size: clamp(1.8rem, 5vw, 2.6rem);
+    color: var(--text); margin-bottom: 24px; line-height: 1.2;
+  }
+  .q-text span.blank {
+    display: inline-block; min-width: 66px;
+    border-bottom: 4px solid var(--accent); color: var(--accent); padding: 0 6px;
+  }
+  .answer-input {
+    background: #0f0e17; border: 2.5px solid #2d2b52; border-radius: 14px;
+    padding: 13px 18px; font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem; color: var(--text); text-align: center;
+    width: 150px; outline: none; transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+  .answer-input::-webkit-inner-spin-button, .answer-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .answer-input:focus { border-color: var(--accent3); box-shadow: 0 0 0 3px #4ecdc420; }
+  .answer-input.correct { border-color: var(--correct); background: #56cf8214; }
+  .answer-input.wrong { border-color: var(--wrong); background: #ff6b6b14; }
+  .submit-btn {
+    background: linear-gradient(135deg, var(--accent3), #3aada5);
+    border: none; border-radius: 50px; padding: 13px 42px;
+    font-family: 'Fredoka One', cursive; font-size: 1.05rem;
+    color: #0f0e17; cursor: pointer; margin-top: 18px;
+    transition: all 0.18s; box-shadow: 0 6px 24px #4ecdc430;
+  }
+  .submit-btn:active { transform: scale(0.96); }
+  .feedback-msg { font-size: 0.95rem; font-weight: 800; margin-top: 12px; min-height: 22px; letter-spacing: 1px; }
+  .feedback-msg.correct { color: var(--correct); }
+  .feedback-msg.wrong { color: var(--wrong); }
+  .skip-label { color: var(--muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 8px; opacity: 0.55; }
+
+  /* ── RESULT PAGE ── */
+  .result-card {
+    background: var(--card); border: 2px solid #2d2b52;
+    border-radius: 22px; padding: 36px 28px; width: 100%;
+    text-align: center; margin-bottom: 22px;
+  }
+  .result-icon { font-size: 3.8rem; margin-bottom: 10px; }
+  .result-title { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--accent); margin-bottom: 6px; }
+  .result-score { font-family: 'Fredoka One', cursive; font-size: 3.8rem; color: var(--accent3); line-height: 1; margin-bottom: 4px; }
+  .result-sub { color: var(--muted); font-weight: 700; font-size: 0.88rem; margin-bottom: 26px; }
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 24px; }
+  .stat-box { background: #0f0e17; border-radius: 14px; padding: 14px 8px; border: 1.5px solid #2d2b52; }
+  .stat-box .sv { font-family: 'Fredoka One', cursive; font-size: 1.8rem; }
+  .stat-box .sk { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-box.c .sv { color: var(--correct); }
+  .stat-box.w .sv { color: var(--wrong); }
+  .stat-box.s .sv { color: var(--accent); }
+  .accuracy-bar-wrap { text-align: left; margin-bottom: 18px; }
+  .accuracy-label { font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .accuracy-bar-bg { background: #0f0e17; border-radius: 8px; height: 11px; overflow: hidden; }
+  .accuracy-bar-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--accent3), var(--accent)); transition: width 1s 0.3s; }
+  .result-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .retry-btn {
+    background: linear-gradient(135deg, var(--accent3), #3aada5);
+    border: none; border-radius: 50px; padding: 13px 32px;
+    font-family: 'Fredoka One', cursive; font-size: 1.05rem; color: #0f0e17;
+    cursor: pointer; box-shadow: 0 6px 24px #4ecdc430;
+  }
+  .home-btn {
+    background: transparent; border: 2px solid var(--muted); color: var(--muted);
+    border-radius: 50px; padding: 13px 32px;
+    font-family: 'Fredoka One', cursive; font-size: 1.05rem; cursor: pointer;
+  }
+
+  /* Flash */
+  .flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.25s; z-index: 100; }
+  .flash.correct-flash { background: #56cf8220; }
+  .flash.wrong-flash { background: #ff6b6b20; }
+  .flash.show { opacity: 1; }
+
+  /* iOS install tip */
+  .ios-tip {
+    display: none; background: #1e1c3a; border: 1.5px solid #2d2b52;
+    border-radius: 14px; padding: 14px 18px; width: 100%; max-width: 680px;
+    margin-bottom: 18px; font-size: 0.82rem; color: var(--muted); font-weight: 600; line-height: 1.6;
+  }
+  .ios-tip.show { display: block; }
+  .ios-tip strong { color: var(--accent); }
+  .ios-tip .close-tip { float: right; cursor: pointer; color: var(--muted); background: none; border: none; font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="flash" id="flash"></div>
+
+<!-- Pause Overlay -->
+<div class="pause-overlay" id="pauseOverlay">
+  <div class="po-icon">⏸️</div>
+  <div class="po-title">Paused</div>
+  <div class="po-sub">Timer is stopped. Take a breath!</div>
+  <button class="resume-btn" onclick="togglePause()">▶ Resume</button>
+  <button class="quit-quiz-btn" onclick="quitQuiz()">✕ Quit Quiz</button>
+</div>
+
+<!-- Install Banner (Android/Desktop) -->
+<div id="installBanner">
+  <div class="ib-icon">📲</div>
+  <div class="ib-text">Install as App <small>Works offline · No browser needed</small></div>
+  <button class="ib-install-btn" onclick="installApp()">Install</button>
+  <button class="ib-close-btn" onclick="dismissInstall()">✕</button>
+</div>
+
+<!-- iOS Install Tip -->
+<div class="ios-tip" id="iosTip">
+  <button class="close-tip" onclick="this.parentElement.classList.remove('show')">✕</button>
+  <strong>📱 Install on iPhone/iPad:</strong><br>
+  Tap the <strong>Share</strong> button (□↑) in Safari → tap <strong>"Add to Home Screen"</strong> → tap <strong>Add</strong>. Done!
+</div>
+
+<h1>✖ Times Table Quiz</h1>
+<p class="subtitle">Fill in the blank · 10 sec · −1 for wrong</p>
+
+<!-- ══════════════ PAGE 1: SELECT ══════════════ -->
+<div class="page active" id="page-select">
+  <p class="select-label">Choose Your Tables</p>
+  <div class="table-grid" id="tableGrid"></div>
+  <div class="select-all-row">
+    <button class="small-btn" onclick="selectAll()">Select All</button>
+    <button class="small-btn" onclick="clearAll()">Clear All</button>
+  </div>
+  <div class="info-box">
+    <div class="info-item"><div class="val">20</div><div class="key">Questions</div></div>
+    <div class="info-item"><div class="val">10s</div><div class="key">Per Question</div></div>
+    <div class="info-item"><div class="val">−1</div><div class="key">Wrong Answer</div></div>
+  </div>
+  <button class="start-btn" id="startBtn" onclick="startQuiz()" disabled>Start Quiz →</button>
+</div>
+
+<!-- ══════════════ PAGE 2: QUIZ ══════════════ -->
+<div class="page" id="page-quiz">
+  <div class="quiz-header">
+    <div class="q-count" id="qCount">Question 1 / 20</div>
+    <div class="score-pill">
+      <span class="s-correct" id="hCorrect">✓ 0</span>
+      <span class="s-wrong" id="hWrong">✗ 0</span>
+      <span class="s-score" id="hScore">★ 0</span>
+    </div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+  <div class="timer-pause-row">
+    <div class="timer-ring">
+      <svg width="78" height="78" viewBox="0 0 78 78">
+        <circle class="bg-circle" cx="39" cy="39" r="33"/>
+        <circle class="prog-circle" id="timerCircle" cx="39" cy="39" r="33"/>
+      </svg>
+      <div class="timer-num" id="timerNum">10</div>
+    </div>
+    <button class="pause-btn" id="pauseBtn" onclick="togglePause()">
+      <span class="pause-icon" id="pauseIcon">⏸</span>
+      <span id="pauseLabel">Pause</span>
+    </button>
+  </div>
+
+  <div class="question-card">
+    <div class="table-badge" id="tableBadge">Table of 5</div>
+    <div class="q-text" id="qText"></div>
+    <input class="answer-input" type="number" id="answerInput" placeholder="?" autocomplete="off" inputmode="numeric"/>
+    <div class="feedback-msg" id="feedbackMsg"></div>
+    <button class="submit-btn" id="submitBtn" onclick="submitAnswer()">Submit ↵</button>
+    <p class="skip-label">Press Enter to submit</p>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 3: RESULT ══════════════ -->
+<div class="page" id="page-result">
+  <div class="result-card">
+    <div class="result-icon" id="resultIcon">🏆</div>
+    <div class="result-title" id="resultTitle">Great Job!</div>
+    <div class="result-score" id="resultScore">0</div>
+    <div class="result-sub" id="resultSub">out of 20 marks</div>
+    <div class="stats-row">
+      <div class="stat-box c"><div class="sv" id="rCorrect">0</div><div class="sk">Correct</div></div>
+      <div class="stat-box w"><div class="sv" id="rWrong">0</div><div class="sk">Wrong</div></div>
+      <div class="stat-box s"><div class="sv" id="rSkipped">0</div><div class="sk">Skipped</div></div>
+    </div>
+    <div class="accuracy-bar-wrap">
+      <div class="accuracy-label">Accuracy</div>
+      <div class="accuracy-bar-bg"><div class="accuracy-bar-fill" id="accBar" style="width:0%"></div></div>
+    </div>
+    <div class="result-btns">
+      <button class="retry-btn" onclick="retryQuiz()">Retry Same Tables</button>
+      <button class="home-btn" onclick="goHome()">← Change Tables</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── SERVICE WORKER ──
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // ── PWA INSTALL ──
+  let deferredPrompt = null;
+  const installBanner = document.getElementById('installBanner');
+  const iosTip = document.getElementById('iosTip');
+
+  // Detect iOS
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  const isInStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+  if (!isInStandalone) {
+    if (isIOS) {
+      // Show iOS manual tip
+      setTimeout(() => iosTip.classList.add('show'), 1500);
+    } else {
+      // Android / Desktop: wait for beforeinstallprompt
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBanner.classList.add('show');
+      });
+    }
+  }
+
+  function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; installBanner.classList.remove('show'); });
+  }
+  function dismissInstall() { installBanner.classList.remove('show'); }
+
+  // ── STATE ──
+  let selectedTables = new Set();
+  let questions = [];
+  let current = 0;
+  let correctCount = 0, wrongCount = 0, skippedCount = 0, score = 0;
+  let timerInterval = null;
+  let timeLeft = 10;
+  let answered = false;
+  let isPaused = false;
+  const TOTAL_Q = 20;
+  const TIME_PER_Q = 10;
+  const CIRC = 2 * Math.PI * 33; // r=33
+
+  // ── TABLE BUTTONS ──
+  const grid = document.getElementById('tableGrid');
+  for (let t = 2; t <= 10; t++) {
+    const btn = document.createElement('div');
+    btn.className = 'tbl-btn';
+    btn.innerHTML = `<div class="num">${t}</div><div class="lbl">Table</div>`;
+    btn.onclick = () => toggleTable(t, btn);
+    btn.dataset.table = t;
+    grid.appendChild(btn);
+  }
+
+  function toggleTable(t, btn) {
+    if (selectedTables.has(t)) { selectedTables.delete(t); btn.classList.remove('selected'); }
+    else { selectedTables.add(t); btn.classList.add('selected'); }
+    document.getElementById('startBtn').disabled = selectedTables.size === 0;
+  }
+  function selectAll() {
+    for (let t = 2; t <= 10; t++) { selectedTables.add(t); document.querySelector(`[data-table="${t}"]`).classList.add('selected'); }
+    document.getElementById('startBtn').disabled = false;
+  }
+  function clearAll() {
+    selectedTables.clear();
+    document.querySelectorAll('.tbl-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById('startBtn').disabled = true;
+  }
+
+  // ── SHUFFLE ──
+  function shuffle(arr) {
+    for (let p = 0; p < 3; p++)
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    return arr;
+  }
+
+  // ── GENERATE QUESTIONS ──
+  function generateQuestions() {
+    const pool = [];
+    [...selectedTables].forEach(t => {
+      for (let m = 1; m <= 20; m++) pool.push({ table: t, mult: m, answer: t * m });
+    });
+    shuffle(pool);
+    if (pool.length <= TOTAL_Q) return pool;
+    const start = Math.floor(Math.random() * (pool.length - TOTAL_Q + 1));
+    return shuffle(pool.slice(start, start + TOTAL_Q));
+  }
+
+  // ── PAGES ──
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ── START ──
+  function startQuiz() {
+    questions = generateQuestions();
+    current = 0; correctCount = 0; wrongCount = 0; skippedCount = 0; score = 0;
+    isPaused = false;
+    showPage('page-quiz');
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    if (current >= questions.length) { endQuiz(); return; }
+    answered = false; isPaused = false;
+    updatePauseUI();
+
+    const q = questions[current];
+    document.getElementById('qCount').textContent = `Question ${current + 1} / ${questions.length}`;
+    document.getElementById('progressBar').style.width = `${(current / questions.length) * 100}%`;
+    document.getElementById('tableBadge').textContent = `Table of ${q.table}`;
+    document.getElementById('qText').innerHTML = `${q.table} × ${q.mult} = <span class="blank">?</span>`;
+    document.getElementById('feedbackMsg').textContent = '';
+    document.getElementById('feedbackMsg').className = 'feedback-msg';
+
+    const inp = document.getElementById('answerInput');
+    inp.value = ''; inp.className = 'answer-input'; inp.disabled = false;
+    document.getElementById('submitBtn').disabled = false;
+
+    updateScoreHeader();
+    startTimer();
+    setTimeout(() => inp.focus(), 100);
+  }
+
+  function updateScoreHeader() {
+    document.getElementById('hCorrect').textContent = `✓ ${correctCount}`;
+    document.getElementById('hWrong').textContent = `✗ ${wrongCount}`;
+    document.getElementById('hScore').textContent = `★ ${score}`;
+  }
+
+  // ── TIMER ──
+  function startTimer() {
+    clearInterval(timerInterval);
+    timeLeft = TIME_PER_Q;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      if (isPaused) return;
+      timeLeft--;
+      updateTimerDisplay();
+      if (timeLeft <= 0) { clearInterval(timerInterval); if (!answered) timeOut(); }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    document.getElementById('timerNum').textContent = timeLeft;
+    const c = document.getElementById('timerCircle');
+    c.style.strokeDashoffset = CIRC * (1 - timeLeft / TIME_PER_Q);
+    c.style.stroke = timeLeft <= 3 ? '#ff6b6b' : timeLeft <= 6 ? '#f7c948' : '#4ecdc4';
+  }
+
+  // ── PAUSE ──
+  function togglePause() {
+    if (answered) return;
+    isPaused = !isPaused;
+    updatePauseUI();
+    if (isPaused) {
+      document.getElementById('pauseOverlay').classList.add('show');
+      document.getElementById('answerInput').disabled = true;
+    } else {
+      document.getElementById('pauseOverlay').classList.remove('show');
+      document.getElementById('answerInput').disabled = false;
+      setTimeout(() => document.getElementById('answerInput').focus(), 100);
+    }
+  }
+
+  function updatePauseUI() {
+    const btn = document.getElementById('pauseBtn');
+    const icon = document.getElementById('pauseIcon');
+    const lbl = document.getElementById('pauseLabel');
+    if (isPaused) { btn.classList.add('paused'); icon.textContent = '▶'; lbl.textContent = 'Resume'; }
+    else { btn.classList.remove('paused'); icon.textContent = '⏸'; lbl.textContent = 'Pause'; }
+  }
+
+  function quitQuiz() {
+    clearInterval(timerInterval);
+    isPaused = false;
+    document.getElementById('pauseOverlay').classList.remove('show');
+    goHome();
+  }
+
+  // ── TIMEOUT ──
+  function timeOut() {
+    answered = true; skippedCount++;
+    document.getElementById('answerInput').disabled = true;
+    document.getElementById('submitBtn').disabled = true;
+    const q = questions[current];
+    document.getElementById('feedbackMsg').textContent = `⏰ Time's up! Answer: ${q.answer}`;
+    document.getElementById('feedbackMsg').className = 'feedback-msg wrong';
+    document.getElementById('answerInput').className = 'answer-input wrong';
+    setTimeout(() => { current++; loadQuestion(); }, 1300);
+  }
+
+  // ── SUBMIT ──
+  function submitAnswer() {
+    if (answered || isPaused) return;
+    const inp = document.getElementById('answerInput');
+    if (inp.value.trim() === '') return;
+    clearInterval(timerInterval);
+    answered = true; inp.disabled = true;
+    document.getElementById('submitBtn').disabled = true;
+
+    const userAns = parseInt(inp.value);
+    const q = questions[current];
+    const flash = document.getElementById('flash');
+
+    if (userAns === q.answer) {
+      correctCount++; score++;
+      inp.className = 'answer-input correct';
+      document.getElementById('feedbackMsg').textContent = '✓ Correct! +1';
+      document.getElementById('feedbackMsg').className = 'feedback-msg correct';
+      flash.className = 'flash correct-flash show';
+    } else {
+      wrongCount++; score--;
+      inp.className = 'answer-input wrong';
+      document.getElementById('feedbackMsg').textContent = `✗ Wrong! Answer: ${q.answer}  −1`;
+      document.getElementById('feedbackMsg').className = 'feedback-msg wrong';
+      flash.className = 'flash wrong-flash show';
+    }
+    setTimeout(() => { flash.className = 'flash'; }, 300);
+    updateScoreHeader();
+    setTimeout(() => { current++; loadQuestion(); }, 1300);
+  }
+
+  document.getElementById('answerInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitAnswer();
+  });
+
+  // ── END ──
+  function endQuiz() {
+    showPage('page-result');
+    const total = questions.length;
+    const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+    let icon = '😢', title = 'Keep Practicing!';
+    if (pct >= 90) { icon = '🏆'; title = 'Outstanding!'; }
+    else if (pct >= 75) { icon = '🎉'; title = 'Great Job!'; }
+    else if (pct >= 50) { icon = '👍'; title = 'Good Effort!'; }
+    else if (pct >= 25) { icon = '💪'; title = 'Keep Going!'; }
+    document.getElementById('resultIcon').textContent = icon;
+    document.getElementById('resultTitle').textContent = title;
+    document.getElementById('resultScore').textContent = score;
+    document.getElementById('resultSub').textContent = `out of ${total} marks (with −1 penalty)`;
+    document.getElementById('rCorrect').textContent = correctCount;
+    document.getElementById('rWrong').textContent = wrongCount;
+    document.getElementById('rSkipped').textContent = skippedCount;
+    setTimeout(() => { document.getElementById('accBar').style.width = pct + '%'; }, 100);
+  }
+
+  function retryQuiz() { startQuiz(); }
+  function goHome() { showPage('page-select'); }
+</script>
+</body>
+</html>

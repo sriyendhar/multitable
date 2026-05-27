@@ -1,0 +1,20 @@
+{
+  "name": "Times Table Quiz",
+  "short_name": "TableQuiz",
+  "description": "Multiplication table quiz with timer and scoring",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f0e17",
+  "theme_color": "#f7c948",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%230f0e17'/%3E%3Ctext x='256' y='340' text-anchor='middle' font-size='300' fill='%23f7c948'%3E%C3%97%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "games"],
+  "lang": "en"
+}
