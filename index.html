@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="TableQuiz">
 <link rel="manifest" href="manifest.json">
 <title>Times Table Quiz</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -64,7 +65,7 @@ h1 {
 
 .page {
   width: 100%;
-  max-width: 680px;
+  max-width: 900px;
   display: none;
   flex-direction: column;
   align-items: center;
@@ -73,8 +74,6 @@ h1 {
 .page.active {
   display: flex;
 }
-
-/* SELECT PAGE */
 
 .select-label {
   font-size: 1rem;
@@ -85,38 +84,41 @@ h1 {
   letter-spacing: 2px;
 }
 
+/* TABLE GRID: 1 TO 20, 10 COLUMNS */
+
 .table-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 11px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 8px;
   width: 100%;
   margin-bottom: 24px;
 }
 
 .tbl-btn {
   background: var(--card);
-  border: 2.5px solid #2d2b52;
-  border-radius: var(--radius);
-  padding: 18px 10px;
+  border: 2px solid #2d2b52;
+  border-radius: 12px;
+  padding: 13px 3px;
   cursor: pointer;
   transition: all 0.18s;
   text-align: center;
   position: relative;
+  min-width: 0;
 }
 
 .tbl-btn .num {
   font-family: 'Fredoka One', cursive;
-  font-size: 2rem;
+  font-size: clamp(1rem, 2.5vw, 1.8rem);
   color: var(--text);
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .tbl-btn .lbl {
-  font-size: 0.7rem;
+  font-size: 0.58rem;
   color: var(--muted);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
 }
 
 .tbl-btn:active {
@@ -126,16 +128,16 @@ h1 {
 .tbl-btn.selected {
   border-color: var(--accent);
   background: #2a2040;
-  box-shadow: 0 0 0 3px #f7c94830;
+  box-shadow: 0 0 0 2px #f7c94830;
 }
 
 .tbl-btn.selected::after {
   content: '✓';
   position: absolute;
-  top: 7px;
-  right: 10px;
+  top: 2px;
+  right: 4px;
   color: var(--accent);
-  font-size: 0.9rem;
+  font-size: 0.65rem;
   font-weight: 900;
 }
 
@@ -203,7 +205,7 @@ h1 {
   cursor: not-allowed;
 }
 
-/* QUIZ PAGE */
+/* QUIZ */
 
 .quiz-header {
   width: 100%;
@@ -281,9 +283,7 @@ h1 {
   stroke-width: 6;
 }
 
-.bg-circle {
-  stroke: #2d2b52;
-}
+.bg-circle { stroke: #2d2b52; }
 
 .prog-circle {
   stroke: var(--accent3);
@@ -326,10 +326,6 @@ h1 {
   color: var(--accent);
 }
 
-.pause-icon {
-  font-size: 1.1rem;
-}
-
 .pause-overlay {
   display: none;
   position: fixed;
@@ -343,13 +339,9 @@ h1 {
   gap: 20px;
 }
 
-.pause-overlay.show {
-  display: flex;
-}
+.pause-overlay.show { display: flex; }
 
-.pause-overlay .po-icon {
-  font-size: 5rem;
-}
+.pause-overlay .po-icon { font-size: 5rem; }
 
 .pause-overlay .po-title {
   font-family: 'Fredoka One', cursive;
@@ -442,19 +434,9 @@ h1 {
   outline: none;
 }
 
-.answer-input:focus {
-  border-color: var(--accent3);
-}
-
-.answer-input.correct {
-  border-color: var(--correct);
-  background: #56cf8214;
-}
-
-.answer-input.wrong {
-  border-color: var(--wrong);
-  background: #ff6b6b14;
-}
+.answer-input:focus { border-color: var(--accent3); }
+.answer-input.correct { border-color: var(--correct); }
+.answer-input.wrong { border-color: var(--wrong); }
 
 .submit-btn {
   background: linear-gradient(135deg, var(--accent3), #3aada5);
@@ -498,10 +480,7 @@ h1 {
   margin-bottom: 22px;
 }
 
-.result-icon {
-  font-size: 3.8rem;
-  margin-bottom: 10px;
-}
+.result-icon { font-size: 3.8rem; margin-bottom: 10px; }
 
 .result-title {
   font-family: 'Fredoka One', cursive;
@@ -623,16 +602,23 @@ h1 {
 .flash.wrong-flash { background: #ff6b6b20; }
 .flash.show { opacity: 1; }
 
-@media (max-width: 400px) {
-  .question-card {
-    padding: 25px 15px;
-  }
+/* MOBILE */
+
+@media (max-width: 600px) {
   .table-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
   }
+
   .tbl-btn {
-    padding: 15px 5px;
+    padding: 12px 4px;
   }
+}
+
+@media (max-width: 400px) {
+  .question-card { padding: 25px 15px; }
+  .tbl-btn { padding: 10px 3px; }
+  .table-grid { gap: 6px; }
 }
 </style>
 </head>
@@ -653,7 +639,7 @@ h1 {
 <h1>✖ Times Table Quiz</h1>
 <p class="subtitle">Tables 1–20 · Multiplication 1–10 · 10 sec · −1 for wrong</p>
 
-<!-- PAGE 1: SELECT -->
+<!-- PAGE 1 -->
 <div class="page active" id="page-select">
 
   <p class="select-label">Choose Your Tables</p>
@@ -685,7 +671,7 @@ h1 {
   </button>
 </div>
 
-<!-- PAGE 2: QUIZ -->
+<!-- PAGE 2 -->
 <div class="page" id="page-quiz">
 
   <div class="quiz-header">
@@ -712,7 +698,7 @@ h1 {
     </div>
 
     <button class="pause-btn" id="pauseBtn" onclick="togglePause()">
-      <span class="pause-icon" id="pauseIcon">⏸</span>
+      <span id="pauseIcon">⏸</span>
       <span id="pauseLabel">Pause</span>
     </button>
   </div>
@@ -740,7 +726,7 @@ h1 {
   </div>
 </div>
 
-<!-- PAGE 3: RESULT -->
+<!-- PAGE 3 -->
 <div class="page" id="page-result">
 
   <div class="result-card">
@@ -781,6 +767,7 @@ h1 {
 </div>
 
 <script>
+
 /* SERVICE WORKER */
 
 if ('serviceWorker' in navigator) {
@@ -817,6 +804,7 @@ for (let t = 1; t <= 20; t++) {
   const btn = document.createElement('div');
 
   btn.className = 'tbl-btn';
+
   btn.innerHTML = `
     <div class="num">${t}</div>
     <div class="lbl">Table</div>
@@ -870,7 +858,6 @@ function clearAll() {
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
 
@@ -1004,7 +991,6 @@ function startTimer() {
     if (isPaused || answered) return;
 
     timeLeft--;
-
     updateTimerDisplay();
 
     if (timeLeft <= 0) {
@@ -1240,6 +1226,7 @@ function goHome() {
 
   showPage('page-select');
 }
+
 </script>
 
 </body>
